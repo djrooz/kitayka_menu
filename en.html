@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitayka — Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C0392B;
+    --dark-red: #7B1A10;
+    --gold: #D4A017;
+    --gold-light: #F0C040;
+    --cream: #FDF6E3;
+    --dark: #1A0A00;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--dark); color: var(--cream); font-family: 'Raleway', sans-serif; min-height: 100vh; }
+
+  .header {
+    background: linear-gradient(160deg, var(--dark-red) 0%, var(--red) 60%, #8B1A10 100%);
+    padding: 2rem 1.5rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '龍';
+    position: absolute;
+    font-size: 180px;
+    opacity: 0.06;
+    top: -20px; right: -10px;
+    font-family: 'Noto Serif SC', serif;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light), var(--gold), transparent);
+  }
+  .logo-circle {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 28px;
+    box-shadow: 0 0 24px rgba(212,160,23,0.5);
+  }
+  .header h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 2.2rem;
+    color: var(--gold-light);
+    letter-spacing: 4px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  }
+  .header .subtitle { font-size: 0.78rem; letter-spacing: 3px; color: rgba(253,246,227,0.6); text-transform: uppercase; margin-top: 4px; }
+  .lang-switch {
+    position: absolute; top: 1rem; right: 1rem;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(212,160,23,0.4);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.7rem; letter-spacing: 1px;
+    color: var(--gold-light);
+    text-decoration: none;
+    font-family: 'Raleway', sans-serif;
+  }
+
+  .tabs {
+    display: flex; overflow-x: auto;
+    background: #0D0500;
+    border-bottom: 1px solid rgba(212,160,23,0.2);
+    scrollbar-width: none;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: none; padding: 0.85rem 1.1rem;
+    font-size: 0.75rem; letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(253,246,227,0.45);
+    cursor: pointer; border-bottom: 2px solid transparent;
+    white-space: nowrap; transition: all 0.2s; font-weight: 600;
+  }
+  .tab.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+
+  .content { padding: 1.5rem 1rem 4rem; max-width: 480px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.1rem; color: var(--gold);
+    letter-spacing: 2px; margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(212,160,23,0.25);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-title::before { content: '✦'; font-size: 0.7rem; color: var(--gold-light); }
+
+  .desc-banner {
+    background: rgba(212,160,23,0.08);
+    border-left: 2px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem; margin-bottom: 1.2rem;
+    font-size: 0.78rem; color: rgba(253,246,227,0.6);
+    line-height: 1.5; font-style: italic;
+  }
+
+  .dish {
+    display: flex; justify-content: space-between;
+    align-items: baseline; padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05); gap: 1rem;
+  }
+  .dish:last-child { border-bottom: none; }
+  .dish-info { flex: 1; }
+  .dish-name { font-size: 0.9rem; color: var(--cream); font-weight: 400; line-height: 1.4; }
+  .dish-note { font-size: 0.72rem; color: rgba(253,246,227,0.4); margin-top: 2px; font-style: italic; }
+  .dish-price { font-size: 0.85rem; color: var(--gold-light); font-weight: 600; white-space: nowrap; flex-shrink: 0; text-align: right; }
+  .dish-price .usd { font-size: 0.65rem; color: rgba(253,246,227,0.35); display: block; }
+  .spicy { color: #FF6B4A; font-size: 0.7rem; margin-left: 4px; }
+
+  .subsection { margin-bottom: 1.8rem; }
+  .subsection-label { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: rgba(253,246,227,0.35); margin-bottom: 0.6rem; padding-left: 2px; }
+
+  .combo-card {
+    background: linear-gradient(135deg, rgba(212,160,23,0.12), rgba(192,57,43,0.12));
+    border: 1px solid rgba(212,160,23,0.3);
+    border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem;
+  }
+  .combo-name { font-size: 0.88rem; color: var(--cream); margin-bottom: 4px; }
+  .combo-price { font-size: 1.1rem; color: var(--gold-light); font-weight: 600; }
+  .combo-note { font-size: 0.72rem; color: rgba(253,246,227,0.4); margin-top: 4px; font-style: italic; }
+
+  .drinks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .drink-item {
+    background: rgba(255,255,255,0.04); border-radius: 8px;
+    padding: 0.65rem 0.75rem;
+    display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem;
+  }
+  .drink-name { color: var(--cream); }
+  .drink-price { color: var(--gold-light); font-weight: 600; font-size: 0.78rem; }
+
+  .info-box {
+    background: rgba(255,255,255,0.04); border-radius: 10px;
+    padding: 1rem; margin-top: 1rem;
+    font-size: 0.8rem; color: rgba(253,246,227,0.55); line-height: 1.6;
+  }
+  .info-box strong { color: var(--gold-light); }
+
+  .footer { text-align: center; padding: 1rem; font-size: 0.7rem; color: rgba(253,246,227,0.25); letter-spacing: 1px; }
+
+  .dish { animation: fadeUp 0.3s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a class="lang-switch" href="index.html">🇷🇺 RU</a>
+  <div class="logo-circle">🐉</div>
+  <h1>Kitayka</h1>
+  <div class="subtitle">Café · Karakol, Kyrgyzstan</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('salads')">Salads</div>
+  <div class="tab" onclick="showTab('soups')">Soups</div>
+  <div class="tab" onclick="showTab('wok')">Wok</div>
+  <div class="tab" onclick="showTab('grill')">Grill</div>
+  <div class="tab" onclick="showTab('sides')">Sides</div>
+  <div class="tab" onclick="showTab('set')">Set Menu</div>
+  <div class="tab" onclick="showTab('drinks')">Drinks</div>
+</div>
+
+<div class="content">
+
+  <!-- SALADS -->
+  <div class="section active" id="salads">
+    <div class="section-title">Salads</div>
+    <div class="desc-banner">Fresh cold appetizers — perfect to start your meal 🥗</div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Broccoli with Vegetables</div></div><div class="dish-price">280 som<span class="usd">~$3.2</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Fresh Salad</div></div><div class="dish-price">150 som<span class="usd">~$1.7</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Shakarap</div><div class="dish-note">Tomato & onion salad, Central Asian style</div></div><div class="dish-price">150 som<span class="usd">~$1.7</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Chinese Spicy Salad <span class="spicy">🌶</span></div></div><div class="dish-price">280 som<span class="usd">~$3.2</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Sho-Chez — Fried Eggplant <span class="spicy">🌶</span></div><div class="dish-note">Dunganese style</div></div><div class="dish-price">280 som<span class="usd">~$3.2</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Eggplant in Sweet & Sour Sauce</div></div><div class="dish-price">280 som<span class="usd">~$3.2</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Glass Noodles with Vegetables</div><div class="dish-note">Funcheza — light and refreshing</div></div><div class="dish-price">250 som<span class="usd">~$2.9</span></div></div>
+  </div>
+
+  <!-- SOUPS -->
+  <div class="section" id="soups">
+    <div class="section-title">Soups & Noodles</div>
+    <div class="desc-banner">Hearty Central Asian & Dunganese classics 🍜</div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Dunganese Cabbage Soup <span class="spicy">🌶</span></div><div class="dish-note">Rich spiced broth</div></div><div class="dish-price">280 som<span class="usd">~$3.2</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Shorpo</div><div class="dish-note">Traditional lamb broth with vegetables</div></div><div class="dish-price">260 som<span class="usd">~$3.0</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Pelmeni Soup</div><div class="dish-note">Meat dumplings in broth</div></div><div class="dish-price">280 som<span class="usd">~$3.2</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Lagman (Soup Style)</div><div class="dish-note">Hand-pulled noodles in meat broth</div></div><div class="dish-price">260 som<span class="usd">~$3.0</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Dunganese Lagman <span class="spicy">🌶🌶</span></div><div class="dish-note">Spicy version with rich sauce</div></div><div class="dish-price">350 som<span class="usd">~$4.0</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Ganfan</div><div class="dish-note">Rice with meat and vegetable stew</div></div><div class="dish-price">280 som<span class="usd">~$3.2</span></div></div>
+  </div>
+
+  <!-- WOK -->
+  <div class="section" id="wok">
+    <div class="section-title">Wok Dishes</div>
+    <div class="desc-banner">Stir-fried in a hot wok — Central Asian & Chinese fusion 🥘</div>
+
+    <div class="subsection">
+      <div class="subsection-label">Wok specialties</div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Fried Tripe <span class="spicy">🌶</span></div><div class="dish-note">Local delicacy</div></div><div class="dish-price">300 som<span class="usd">~$3.4</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Rvantsы</div><div class="dish-note">Torn dough stir-fried with meat & vegetables</div></div><div class="dish-price">350 som<span class="usd">~$4.0</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Dapanji <span class="spicy">🌶🌶</span></div><div class="dish-note">Big plate chicken — Xinjiang classic with potatoes & peppers</div></div><div class="dish-price">350 som<span class="usd">~$4.0</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Dapanji with Beef <span class="spicy">🌶🌶</span></div></div><div class="dish-price">380 som<span class="usd">~$4.3</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Lazyji — Crispy Chicken <span class="spicy">🌶🌶</span></div><div class="dish-note">Dry-fried with chilli & Sichuan pepper</div></div><div class="dish-price">350 som<span class="usd">~$4.0</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Glass Noodles Stir-Fry</div><div class="dish-note">Funcheza tsai with vegetables</div></div><div class="dish-price">320 som<span class="usd">~$3.7</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Santoru <span class="spicy">🌶</span></div><div class="dish-note">Dunganese stir-fry with noodles</div></div><div class="dish-price">280 som<span class="usd">~$3.2</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Fries with Meat</div></div><div class="dish-price">320 som<span class="usd">~$3.7</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Mushuru</div><div class="dish-note">Pea starch noodles with meat</div></div><div class="dish-price">350 som<span class="usd">~$4.0</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Sweet & Sour Chicken</div></div><div class="dish-price">350 som<span class="usd">~$4.0</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Zhucai Lagman <span class="spicy">🌶</span></div><div class="dish-note">Noodles with garlic chives</div></div><div class="dish-price">300 som<span class="usd">~$3.4</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Meat with Vegetables</div></div><div class="dish-price">350 som<span class="usd">~$4.0</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Kazan Kebab</div><div class="dish-note">Slow-cooked lamb in cauldron</div></div><div class="dish-price">380 som<span class="usd">~$4.3</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Beef Kuurdak</div><div class="dish-note">Kyrgyz fried meat with onions & potatoes</div></div><div class="dish-price">380 som<span class="usd">~$4.3</span></div></div>
+    </div>
+
+    <div class="subsection">
+      <div class="subsection-label">Lagman varieties</div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Guryu Lagman</div><div class="dish-note">Classic thick noodles with sauce</div></div><div class="dish-price">300 som<span class="usd">~$3.4</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Mushuru Lagman</div></div><div class="dish-price">350 som<span class="usd">~$4.0</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Botso Lagman</div></div><div class="dish-price">320 som<span class="usd">~$3.7</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Lagman with Mushrooms</div></div><div class="dish-price">350 som<span class="usd">~$4.0</span></div></div>
+    </div>
+
+    <div class="subsection">
+      <div class="subsection-label">Main dishes</div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Plov</div><div class="dish-note">Uzbek-style rice with lamb & carrots</div></div><div class="dish-price">320 som<span class="usd">~$3.7</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Manti</div><div class="dish-note">Steamed dumplings with meat</div></div><div class="dish-price">280 som<span class="usd">~$3.2</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Fried Manti</div></div><div class="dish-price">300 som<span class="usd">~$3.4</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Fried Pelmeni</div><div class="dish-note">Pan-fried meat dumplings</div></div><div class="dish-price">300 som<span class="usd">~$3.4</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Meat Patties</div></div><div class="dish-price">300 som<span class="usd">~$3.4</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Brizol</div><div class="dish-note">Thin omelette with meat filling</div></div><div class="dish-price">320 som<span class="usd">~$3.7</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Goulash</div></div><div class="dish-price">300 som<span class="usd">~$3.4</span></div></div>
+      <div class="dish"><div class="dish-info"><div class="dish-name">Ashlyamfu</div><div class="dish-note">Cold Dunganese dish with starch jelly & noodles</div></div><div class="dish-price">100 som<span class="usd">~$1.1</span></div></div>
+    </div>
+  </div>
+
+  <!-- GRILL -->
+  <div class="section" id="grill">
+    <div class="section-title">Grill</div>
+    <div class="desc-banner">Grilled over charcoal 🔥</div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Smoker (per 100g)</div></div><div class="dish-price">200 som<span class="usd">~$2.3</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Lamb Shashlik</div><div class="dish-note">Skewered lamb, grilled over charcoal</div></div><div class="dish-price">280 som<span class="usd">~$3.2</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Beef Shashlik</div></div><div class="dish-price">280 som<span class="usd">~$3.2</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Lyulya Kebab</div><div class="dish-note">Minced meat on skewer</div></div><div class="dish-price">250 som<span class="usd">~$2.9</span></div></div>
+    <div class="dish"><div class="dish-info"><div class="dish-name">Chicken Wings</div></div><div class="dish-price">250 som<span class="usd">~$2.9</span></div></div>
+  </div>
+
+  <!-- SIDES -->
+  <div class="section" id="sides">
+    <div class="section-title">Sides & Bread</div>
+    <div class="drinks-grid">
+      <div class="drink-item"><span class="drink-name">Rice</span><span class="drink-price">100 som</span></div>
+      <div class="drink-item"><span class="drink-name">French Fries</span><span class="drink-price">100 som</span></div>
+      <div class="drink-item"><span class="drink-name">Buckwheat</span><span class="drink-price">100 som</span></div>
+      <div class="drink-item"><span class="drink-name">Pasta</span><span class="drink-price">100 som</span></div>
+      <div class="drink-item"><span class="drink-name">Mashed Potato</span><span class="drink-price">100 som</span></div>
+      <div class="drink-item"><span class="drink-name">Bread</span><span class="drink-price">60 som</span></div>
+      <div class="drink-item"><span class="drink-name">Pompushka</span><span class="drink-price">30 som</span></div>
+    </div>
+    <div class="info-box">
+      <strong>💱 Exchange rate:</strong> 1 USD ≈ 87 som · 1 EUR ≈ 95 som<br>
+      All prices are in Kyrgyz som (KGS)
+    </div>
+  </div>
+
+  <!-- SET MENU -->
+  <div class="section" id="set">
+    <div class="section-title">Set Menu</div>
+    <div class="desc-banner">Great value lunch deals 🍽</div>
+    <div class="combo-card">
+      <div class="combo-name">Plov + Manti + Fried Egg</div>
+      <div class="combo-price">250 som <span style="font-size:0.75rem;color:rgba(253,246,227,0.4)">~$2.9</span></div>
+      <div class="combo-note">Rice pilaf · steamed dumplings · egg</div>
+    </div>
+    <div class="combo-card">
+      <div class="combo-name">Lagman Soup + Manti + Fried Egg</div>
+      <div class="combo-price">250 som <span style="font-size:0.75rem;color:rgba(253,246,227,0.4)">~$2.9</span></div>
+      <div class="combo-note">Noodle soup · steamed dumplings · egg</div>
+    </div>
+  </div>
+
+  <!-- DRINKS -->
+  <div class="section" id="drinks">
+    <div class="section-title">Drinks</div>
+    <div class="subsection">
+      <div class="subsection-label">Hot drinks</div>
+      <div class="drinks-grid">
+        <div class="drink-item"><span class="drink-name">Black Tea</span><span class="drink-price">50 som</span></div>
+        <div class="drink-item"><span class="drink-name">Green Tea</span><span class="drink-price">50 som</span></div>
+        <div class="drink-item"><span class="drink-name">Fruit Tea</span><span class="drink-price">100 som</span></div>
+        <div class="drink-item"><span class="drink-name">Milk Tea</span><span class="drink-price">100 som</span></div>
+        <div class="drink-item"><span class="drink-name">Black Coffee</span><span class="drink-price">50 som</span></div>
+        <div class="drink-item"><span class="drink-name">Cappuccino</span><span class="drink-price">70 som</span></div>
+      </div>
+    </div>
+    <div class="subsection">
+      <div class="subsection-label">Cold drinks</div>
+      <div class="dish"><span class="dish-name">Coca-Cola 1L / 1.5L / 2L</span><span class="dish-price">120 / 150 / 200 som</span></div>
+      <div class="dish"><span class="dish-name">Fanta 1L / 1.5L / 2L</span><span class="dish-price">120 / 150 / 200 som</span></div>
+      <div class="dish"><span class="dish-name">Sprite 1L / 1.5L / 2L</span><span class="dish-price">120 / 150 / 200 som</span></div>
+      <div class="dish"><span class="dish-name">Fresh Juice</span><span class="dish-price">200 som</span></div>
+    </div>
+    <div class="info-box">
+      <strong>🌶 Spice guide:</strong> 🌶 Mild · 🌶🌶 Medium-hot<br><br>
+      <strong>📍</strong> Karakol, Kyrgyzstan<br>
+      <strong>❓</strong> Questions? Ask your waiter
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">Kitayka Café · Karakol, Kyrgyzstan · Prices in KGS</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  document.querySelectorAll('#' + id + ' .dish').forEach((d, i) => {
+    d.style.animation = 'none';
+    d.offsetHeight;
+    d.style.animation = `fadeUp 0.25s ease ${i * 0.03}s both`;
+  });
+}
+</script>
+</body>
+</html>
